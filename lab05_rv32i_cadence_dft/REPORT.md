@@ -6,7 +6,30 @@
 
 ---
 
-## 1. Bảng So Sánh Kết Quả Đo Thật (100% Từ Log Gốc)
+## 1. Phân Tích RTL Dưới Góc Nhìn DFT & Định Hướng Kiến Trúc
+
+Trước khi chạy công cụ EDA, kỹ sư DFT cần đọc cấu trúc RTL (`rtl/rv32i_{core,regfile,alu}.v`) để nhận diện phân bố thanh ghi, rủi ro DRC/X-source, đường critical path và từ đó chốt chiến lược DFT phù hợp:
+
+### 1.1. Giải Phẫu RTL Theo Góc Nhìn DFT
+| Khối RTL | Cấu trúc phần cứng | Ý nghĩa & Hệ quả DFT thực tế |
+| :--- | :--- | :--- |
+| **`rv32i_regfile.v`**<br>(`u_regfile`) | Mảng thanh ghi `31 × 32 = 992` DFF (`reg_rf[1:31]`, `x0` nối cứng `0`), có async reset `i_resetn` và tín hiệu ghi có điều kiện `i_wb_we && (i_wb_addr != 0)`. | Chiếm **64.6%** tổng số FF của lõi. Vì viết bằng DFF (không phải hard SRAM macro) nên **100% scannable**, không phát sinh nguồn `X`. Tuy nhiên, khi tổng hợp Baseline No-DFT, Genus tận dụng sẵn chân `SE/SI` của `SDFFRHQX1` (`1,323` ô) làm MUX giữ giá trị `enable`; khi bật Muxed-Scan, chân `SE/SI` phải nhường cho Scan Shift nên Genus phải tách MUX tổ hợp ra ngoài → giải thích gốc rễ mức area overhead `+18.84%`. |
+| **`rv32i_core.v`**<br>(`p_pipeline`) | `546` RTL DFF qua 5 tầng `IF → ID → EX → MEM → WB`; dùng **1 miền clock duy nhất `posedge i_clk`**, **1 async reset sơ cấp `i_resetn`** (Primary Input) và **watchdog đồng bộ `i_soft_rst`** nằm trong nhánh `else if`. | **0 lỗi Scan DRC** (không clock chia nội bộ, không gated async reset, không inferred latch). Tại dòng `511` & `515`, `reg_memwb_result[1:0]` và `reg_memwb_addr_lsb[1:0]` cùng chốt `reg_exmem_result[1:0]` → Genus tự **sequential merge** 2 FF còn `544` FF (`992 + 544 = 1,536` FFs) — đây là nguyên nhân trực tiếp cần bật `lec -xl` + `-auto` ở bước Formal LEC. |
+| **`rv32i_alu.v`**<br>(`u_alu`) | **100% tổ hợp (`0` FF)**: chia sẻ bộ cộng/trừ 33-bit (`ADD/SUB/SLT/SLTU`) và bộ dịch phải 64-bit đảo bit dây (`SLL/SRL/SRA`). | Tạo nón logic tổ hợp sâu nhất từ `ID/EX → EX/MEM` và đường forwarding về `reg_pc_reg[31]/D`. **Bắt buộc chạy At-Speed Transition Delay (LOC 100 MHz)** vì lỗi trễ trên carry-chain 33-bit hoặc barrel shifter sẽ lọt qua kiểm thử Stuck-At. |
+
+### 1.2. Hướng Đi & Chiến Lược DFT Được Chốt Từ Phân Tích RTL
+1. **Cấp Core hiện tại (`rv32i_core`, `1,536` FFs — đã triển khai và nghiệm thu 100%):**
+   - **Kiến trúc Scan:** Chọn **Muxed-Scan (`SDFFRHQX1`)** chia `8` chuỗi cân bằng `× 192` FF (`Full-Scan`), sau đó đánh giá mở rộng **XOR Scan Compression (`2` kênh ngoài × `8` → `16` chuỗi nội bộ `× 96` FF)** kèm `wide1` X-masking + auto negative-edge lockup latch để cắt mạnh chân I/O (`4×`), chu kỳ ATE (`1.59×`) và Scan-In TDV (`6.50×`) chỉ với `+1.05%` diện tích.
+   - **Kiểm thử lỗi:** Chạy đủ 3 tập vector `Flush + Stuck-At + At-Speed Transition LOC` trên Modus 23.12 và xác minh Zero-Delay Serial GLS bằng Xcelium 24.03.
+   - **Physical & Sign-Off STA:** Vì `992` FF regfile + `544` FF pipeline trải rộng toàn die, bắt buộc chạy **Innovus Physical Scan Reordering** (`ScanDEF`) và ký duyệt **Dual-Mode Multi-Corner MMMC** (Slow Setup 100 MHz + Fast Shift-Hold 20 MHz với cell trễ `DLY1X1` sau CTS trên propagated clock thật), kiểm chứng Conformal LEC ở mọi mốc biến đổi netlist.
+2. **Hướng mở rộng lên cấp SoC (`rv32i_soc` khi ghép thêm `2` macro `sram_2k_macro` + ngoại vi):**
+   - **Xử lý Hard Macro SRAM:** Bọc **MBIST March C-** (đã thiết kế & kiểm chứng 9/9 lỗi ở `lab02_mbist_marchc`) và chèn **Bypass/Shadow Wrapper** chặn nguồn `X` từ `rdata` của SRAM trước khi đi vào cây XOR Compactor.
+   - **Điều khiển tập trung & At-Speed nội chip:** Gắn **IEEE 1149.1 JTAG TAP + Glitch-Free OCC** (đã thiết kế ở `lab03_jtag_occ`; khi lên ASIC thay negedge-FF/AND bằng foundry ICG `TLATNTSCA` + `CKMX2`) để điều phối Testmode/MBIST qua 4–5 chân JTAG và cấp xung đôi Launch–Capture trực tiếp từ PLL.
+   - **Sign-Off trước Tapeout:** Bổ sung `routeDesign` (đóng sạch `3` net `max_tran` Pre-Route) → **SDF Back-Annotated Xcelium GLS** và kiểm soát công suất dịch chuỗi (Low-Power Shift / IR-Drop aware ATPG).
+
+---
+
+## 2. Bảng So Sánh Kết Quả Đo Thật (100% Từ Log Gốc)
 
 | Hạng mục | Baseline (No DFT) | Nhánh A: Full-Scan (`8×192`) | Nhánh B: Post-PnR (`8×192`) | Nhánh C: Compressed (`2×8→16×96`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -29,7 +52,7 @@
 
 ---
 
-## 2. Trích Đoạn Log Gốc Nguyên Bản (`Genus → LEC → Modus → Xcelium`)
+## 3. Trích Đoạn Log Gốc Nguyên Bản (`Genus → LEC → Modus → Xcelium`)
 
 ```text
 # 1. reports/dft/dft_rules_fullscan.rpt (Genus 21.10-p002_1)
@@ -56,16 +79,16 @@ Equivalent           104    1536      1640
 
 ---
 
-## 3. Phân Tích Vật Lý: Scan Reordering (`-89.85%` WL) & Dual-Mode Shift-Hold Closure
+## 4. Phân Tích Vật Lý: Scan Reordering (`-89.85%` WL) & Dual-Mode Shift-Hold Closure
 
-### 3.1. Giảm Chiều Dài Dây Scan Qua Innovus Scan Reordering
+### 4.1. Giảm Chiều Dài Dây Scan Qua Innovus Scan Reordering
 Từ tọa độ thực tế trong `outputs/dft/rv32i_post_place.def` (`218.0 × 216.41 µm`) đối chiếu giữa `rv32i_fullscan.scandef` (thứ tự logic của Genus) và `rv32i_reordered.scandef` (thứ tự vật lý sau `place_opt_design -place_global_reorder_scan true`):
 - **Trước reorder:** `72,606.72 µm` (Max hop `151.93 µm`).
 - **Sau reorder:** `7,369.40 µm` (Max hop `99.62 µm`) → **giảm `-65,237.32 µm` (`-89.85%`, ngắn hơn `9.85×`)**.
 
 ![Physical Scan Chain Reordering](figures/plot_scan_reorder_ieee.png)
 
-### 3.2. Dual-Mode MMMC Post-CTS Hold Closure Với Propagated Clock Thật & `1,255` Cell `DLY1X1`
+### 4.2. Dual-Mode MMMC Post-CTS Hold Closure Với Propagated Clock Thật & `1,255` Cell `DLY1X1`
 - **Thử nghiệm 1 — Chẩn đoán tràn mật độ (`work_pnr`, `65%` util, hold uncertainty `250 ps` func / `200 ps` shift):** Sau CTS, đường `Q→SI` ngắn nhất ở `view_shift_hold` vi phạm **`-129 ps`** (và đường functional ngắn nhất ở `view_func_hold` vi phạm **`-150 ps`**; tổng hợp cả hai view là `3,064` paths = `1,536` func + `1,528` shift, `TNS = -381.565 ns`). Chạy `optDesign -postCTS -hold` kéo Hold TNS giảm `-56.0%` (`-167.935 ns`) rồi chạm trần mật độ `95.04%`.
 - **Thử nghiệm 2 — Quy trình Sign-Off chuẩn (`make hold_clean`, `55%` util, đặt đủ `222` chân I/O bằng `editPin`, giữ `set_propagated_clock [all_clocks]` sau CTS, `100 ps` post-CTS hold margin cho OCV/jitter, chạy `optDesign -postCTS` trước → `optDesign -postCTS -hold` sau cùng với `DLY1X1..DLY4X1`):**
   - Trước Hold-Fix (`Post-CTS`, propagated clock thật): `Hold WNS = -27 ps`, `TNS = -26.035 ns`, `1,349 / 3,184` paths, Density `61.56%`.
@@ -90,7 +113,7 @@ Density: 72.701% | Routing Overflow (eGR): 0.00% H and 0.00% V | Post-CTS LEC: 1
 
 ---
 
-## 4. Nhật Ký 8 Lỗi Thực Chiến Đã Gặp & Cách Xử Lý
+## 5. Nhật Ký 8 Lỗi Thực Chiến Đã Gặp & Cách Xử Lý
 
 | # | Lỗi thật trên tool | Nguyên nhân gốc | Cách sửa đã kiểm chứng |
 | :-: | :--- | :--- | :--- |

@@ -16,7 +16,18 @@ Bộ dự án thực hành **Design for Testability (DFT)** gồm **1 đồ án 
 
 ---
 
-## 2. Kết Quả Thực Đo Đồ Án Chính: `RV32I` Cadence DFT (GPDK 45nm)
+## 2. Góc Nhìn Kỹ Sư DFT Khi Đọc RTL `rv32i_core` → Chốt Hướng Đi
+
+| Phân tích RTL (`rtl/rv32i_{core,regfile,alu}.v`) | Quyết định kiến trúc DFT | Kết quả thực đo |
+| :--- | :--- | :--- |
+| **`rv32i_regfile` (`992` DFF, 64.6% tổng FF):** viết bằng `reg` có async reset `i_resetn` + `enable` ghi, không phải hard SRAM macro. | 100% scannable, 0 nguồn `X`. Dùng **Muxed-Scan** + **Physical Scan Reordering** để tránh mạng dây scan rối khắp regfile. *(Giải thích area overhead `+18.84%` do tách MUX `enable` khỏi `SDFF`)*. | `100%` scannable, `0` DRC; Scan WL giảm **`-89.85%`** (`72.6 → 7.4 mm`). |
+| **`rv32i_core` (`546` RTL DFF → `544` sau `seq_merge`):** `1` miền `posedge i_clk`, `1` async reset sơ cấp `i_resetn`, watchdog đồng bộ `i_soft_rst`; `reg_memwb_result[1:0]` trùng `reg_memwb_addr_lsb[1:0]`. | Khóa `SE=0` + bật `lec -xl -auto` xử lý `seq_merge`. Chạy **Dual-Mode MMMC** (Slow Setup + Fast Shift-Hold) và sửa Hold **Post-CTS** bằng cell `DLY1X1` (Setup trước → Hold sau). | LEC **`1,640/0`** mọi mốc; Post-CTS Prop **`0` Setup / `0` Hold** (`1,255 DLY1X1`). |
+| **`rv32i_alu` (100% tổ hợp):** carry-chain cộng/trừ 33-bit + barrel shifter 64-bit tạo critical path sâu. | Chạy **Stuck-At + At-Speed Transition LOC (100 MHz)**; nén **XOR + `wide1` (`2×8 → 16×96`)** giảm chi phí máy đo ATE. | Stuck-At **`100%` / `99.99%`**, LOC **`96.43%`**, giảm **`6.50×` TDV**. |
+| **Hướng mở rộng lên SoC (`rv32i_soc` có `2` SRAM macro):** SRAM là blackbox nguồn `X` không dùng Scan; ATE ngoài không cấp được xung nhanh. | Kết hợp **MBIST March C- (`lab02`)** + Shadow Wrapper chặn `X`, **JTAG TAP + OCC (`lab03`, lên ASIC dùng foundry `TLATNTSCA`/`CKMX2`)**, **Scan DRC/Lockup (`lab01`)** và **SDF GLS sau `routeDesign`**. | Toàn bộ khối bổ trợ (`Lab 01–04`) đã tự thiết kế & verify **PASS 100%**. |
+
+---
+
+## 3. Kết Quả Thực Đo Đồ Án Chính: `RV32I` Cadence DFT (GPDK 45nm)
 
 | Hạng mục | Baseline (No DFT) | Full-Scan (`8×192`) | Post-PnR Reorder (`8×192`) | Compressed (`2×8→16×96`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -41,14 +52,14 @@ Bộ dự án thực hành **Design for Testability (DFT)** gồm **1 đồ án 
 
 ---
 
-## 3. Waveform Mô Phỏng VCD Thật (Lab 01 & Lab 03 — QuestaSim 2021.2_1)
+## 4. Waveform Mô Phỏng VCD Thật (Lab 01 & Lab 03 — QuestaSim 2021.2_1)
 
 ![Lab 01 Scan DRC and Active-Low Lockup Latch VCD Waveform](lab01_drc_fix/wave_lab01_drc_lockup.png)
 ![Lab 03 Glitch-Free OCC 200MHz At-Speed LOC VCD Waveform](lab03_jtag_occ/wave_lab03_occ_loc.png)
 
 ---
 
-## 4. Log Nguyên Bản Từ `make all_local` & `parse_rv32i_summary.py`
+## 5. Log Nguyên Bản Từ `make all_local` & `parse_rv32i_summary.py`
 
 ```text
 # Local Labs 01-04 (QuestaSim 2021.2_1 + Verilator 5.029 + Yosys, 26/12/2026)
@@ -75,7 +86,7 @@ Bộ dự án thực hành **Design for Testability (DFT)** gồm **1 đồ án 
 
 ---
 
-## 5. Hướng Dẫn Chạy Nhanh
+## 6. Hướng Dẫn Chạy Nhanh
 
 ```bash
 # Chạy toàn bộ 4 bài Lab local (Verilator + QuestaSim 2021.2_1 + Yosys)
