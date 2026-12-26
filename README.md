@@ -33,13 +33,22 @@ Bộ dự án thực hành **Design for Testability (DFT)** gồm **1 đồ án 
 
 *(Lưu ý minh bạch kỹ thuật: Xcelium GLS chạy ở chế độ Zero-Delay Serial Verification, timing được ký duyệt riêng qua Dual-Mode Multi-Corner MMMC STA; thiết kế Innovus dừng ở mức Post-CTS Pre-Route với `0.00%` eGR overflow và còn `3` net `max_tran` `-0.316 ns` chưa route chi tiết.)*
 
-### Kết Quả Vật Lý Innovus (Scan Reordering & Layout Thực Tế)
+### Đồ Thị Đo Thật & Kết Quả Vật Lý Innovus (`rv32i_core`, GPDK 45nm)
+![RV32I PPA, Coverage and ATE Savings](lab05_rv32i_cadence_dft/figures/plot_rv32i_ppa_atpg_ieee.png)
 ![Physical Scan Chain Reordering IEEE Plot](lab05_rv32i_cadence_dft/figures/plot_scan_reorder_ieee.png)
+![Dual-Mode Post-CTS Shift-Hold Closure](lab05_rv32i_cadence_dft/figures/plot_rv32i_hold_closure_ieee.png)
 ![Real Innovus Silicon Layout Captures](lab05_rv32i_cadence_dft/figures/layout_innovus_real_comparison.png)
 
 ---
 
-## 3. Log Nguyên Bản Từ `make all_local` & `parse_rv32i_summary.py`
+## 3. Waveform Mô Phỏng VCD Thật (Lab 01 & Lab 03 — QuestaSim 2021.2_1)
+
+![Lab 01 Scan DRC and Active-Low Lockup Latch VCD Waveform](lab01_drc_fix/wave_lab01_drc_lockup.png)
+![Lab 03 Glitch-Free OCC 200MHz At-Speed LOC VCD Waveform](lab03_jtag_occ/wave_lab03_occ_loc.png)
+
+---
+
+## 4. Log Nguyên Bản Từ `make all_local` & `parse_rv32i_summary.py`
 
 ```text
 # Local Labs 01-04 (QuestaSim 2021.2_1 + Verilator 5.029 + Yosys, 26/12/2026)
@@ -66,7 +75,7 @@ Bộ dự án thực hành **Design for Testability (DFT)** gồm **1 đồ án 
 
 ---
 
-## 4. Hướng Dẫn Chạy Nhanh
+## 5. Hướng Dẫn Chạy Nhanh
 
 ```bash
 # Chạy toàn bộ 4 bài Lab local (Verilator + QuestaSim 2021.2_1 + Yosys)

@@ -21,6 +21,8 @@
 | Scan-In TDV (`TVE-005`) | — | `1,279,488` bits (`159,936×8`) | `872,448` bits (`109,056×8`) | **`196,860` bits (`98,430×2`, `6.50×`)** |
 | Xcelium 24.03 Serial GLS | — | PASS (`830/830`, `0` / `1.31M` cmp) | PASS (`565/565`, `0` / `901k` cmp) | PASS (`1,011/1,011`, `0` / `235k` cmp) |
 
+![RV32I PPA, Coverage and ATE Cost Comparison](figures/plot_rv32i_ppa_atpg_ieee.png)
+
 > **Giải thích kỹ thuật về 2 con số đáng chú ý:**
 > - **Tại sao Post-PnR Transition LOC giảm từ `96.43%` xuống `93.37%`?** Không phải do Scan Reordering (vì **LOC** giữ `SE=0` suốt 2 xung Launch–Capture nên thứ tự chuỗi scan không giới hạn cặp vector $V_1 \to V_2$ như LOS). Nguyên nhân thực tế trong log: netlist `rv32i_post_place_dft.v` tăng từ `6,613 → 7,331` cell (`+737` buffer/inverter `FE_OFC*` và cổng tái cấu trúc `FE_RC*`), làm tổng lỗi động active tăng `55,262 → 58,294`; nón logic phức tạp hơn khiến Modus chạm ngưỡng backtrack (`ATPG Aborted` tăng từ `50 → 1,158` và `Ucn` tăng `66 → 813`), dù số lỗi động bắt được tuyệt đối thực chất tăng (`53,249 → 54,387`).
 > - **Phạm vi kiểm chứng Xcelium GLS:** Mô phỏng serial gate-level không kèm SDF (Zero-Delay Verification) nhằm xác nhận 100% đúng giao thức chuỗi scan, compactor và tính đúng logic của toàn bộ pattern ATPG; phần timing Setup/Hold ở 2 góc PVT được ký duyệt độc lập qua Dual-Mode MMMC STA trên Innovus.
@@ -83,6 +85,7 @@ Setup mode: WNS = +0.016 ns | TNS = 0.000 ns | Violating Paths = 0 / 1640 | DRVs
 Density: 72.701% | Routing Overflow (eGR): 0.00% H and 0.00% V | Post-CTS LEC: 1640 Eq / 0 Non-eq
 ```
 
+![Dual-Mode Post-CTS Hold Closure Progression](figures/plot_rv32i_hold_closure_ieee.png)
 ![Real Innovus Silicon Layout Captures](figures/layout_innovus_real_comparison.png)
 
 ---
