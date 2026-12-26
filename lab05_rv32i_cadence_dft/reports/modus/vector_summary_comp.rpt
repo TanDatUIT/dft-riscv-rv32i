@@ -1,0 +1,51 @@
+Starting Command: report_vectors 
+
+INFO (TDA-005): Command Line Invocation: 
+            report_vectors -testmode COMPRESSION -logfile ../reports/modus/vector_summary_comp.rpt -workdir /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_comp  [end TDA_005]
+
+INFO (TDA-014): Cadence(R) Modus(TM) DFT Software Solution, Version 23.12-s005_1, built Aug 15 2024 (linux26_64) [end TDA_014]
+
+INFO (TDA-015): Log File: ../reports/modus/vector_summary_comp.rpt [end TDA_015]
+
+INFO (TDA-007): Job Information:
+            Date Started: Saturday Dec 26 09:48:44 2026  +07
+            Host machine is asiclab, x86_64 running Linux 3.10.0-1160.119.1.el7.x86_64.
+            This job is process number 105477.
+[end TDA_007]
+
+INFO (TDA-009): Options/Values information.
+            (options marked with '*' have program generated values,
+             options marked with '+' were specified to default.)
+
+            -WORKDIR /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_comp
+            -TESTMODE COMPRESSION
+
+            -LOGFILE ../reports/modus/vector_summary_comp.rpt
+[end TDA_009]
+INFO (TBD-801): report_vectors Output file will be /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_comp/testresults/TBDpatt.COMPRESSION
+  [end TBD_801] 
+
+INFO (TDA-001): Maximum Memory used during the run and Cumulative Time in hours:minutes:seconds:
+
+                  Total Memory =           14,393,696  bytes
+
+                      CPU Time =    0:00:00.06
+                  Elapsed Time =    0:00:00.07                    [end TDA_001]
+
+     Date Ended:  Saturday Dec 26 09:48:45 2026  +07
+
+
+
+
+-------------------------------------------------------------------------------
+*                      Message Summary                                        *
+-------------------------------------------------------------------------------
+ Count  Number             First Instance of Message Text
+------- ------             ------------------------------
+
+  INFO Messages...
+      1 INFO (TBD-801): report_vectors Output file will be /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_comp/testresults/TBDpatt.COMPRESSION
+
+ For a detailed explanation of a message and a suggested user response execute 'msgHelp <message id>'.  For example: msgHelp TDA-009
+
+-------------------------------------------------------------------------------

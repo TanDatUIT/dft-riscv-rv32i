@@ -1,0 +1,100 @@
+Starting Command: report_faults 
+
+INFO (TDA-005): Command Line Invocation: 
+            report_faults -faultstatus all -testmode COMPRESSION -statussummary only -faulttype dynamic -workdir /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_comp -logfile ../reports/modus/fault_cov_transition_comp.rpt  [end TDA_005]
+
+INFO (TDA-014): Cadence(R) Modus(TM) DFT Software Solution, Version 23.12-s005_1, built Aug 15 2024 (linux26_64) [end TDA_014]
+
+INFO (TDA-015): Log File: ../reports/modus/fault_cov_transition_comp.rpt [end TDA_015]
+
+INFO (TDA-007): Job Information:
+            Date Started: Saturday Dec 26 09:48:42 2026  +07
+            Host machine is asiclab, x86_64 running Linux 3.10.0-1160.119.1.el7.x86_64.
+            This job is process number 105437.
+[end TDA_007]
+
+INFO (TDA-009): Options/Values information.
+            (options marked with '*' have program generated values,
+             options marked with '+' were specified to default.)
+
+            -WORKDIR /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_comp
+            -TESTMODE COMPRESSION
+
+            -LOGFILE ../reports/modus/fault_cov_transition_comp.rpt
+            -faultstatus all
+            -faulttype dynamic
+            -statussummary only
+[end TDA_009]
+
+TFMlist 
+
+Logic Model(GM)   12/26/26
+                  02:47:30
+File Id     faultModel        faultStatus
+Created (GM)  12/26/26           12/26/26
+              02:47:37           02:47:38
+Modified(GM)  12/26/26           12/26/26
+              02:47:37           02:48:34
+Code Level        2023.0             2023.0            
+Max Fault Id        124144
+
+Fault Model Type:   Cell Boundary
+
+
+Global Ignored Static Fault Count                 8
+Global Ignored Dynamic Fault Count               12
+
+
+INFO (TFM-705): Testmode: COMPRESSION   Fault List:   
+
+
+     Fault Status  Type    Sim Func / Cell Name           Fault pin name
+
+
+[end TFM_705]
+
+
+INFO (TFM-901): Fault Status Statistics for faults included in this fault list: 
+ Total                 :        62072
+ Ignored               :           12
+ Inactive              :         6236
+ Tested                :        53623
+ Possibly Tested       :            0
+ Redundant             :           43
+ Untested (unprocessed):            0
+ ATPG Untestable       :         2101
+   Ucn                 :          867
+   Unio                :            2
+   Unil                :          576
+   Unlo                :          608
+   Uner                :            8
+   Unra                :           40
+ ATPG Aborted          :           57
+[end TFM_901]
+
+
+INFO (TDA-001): Maximum Memory used during the run and Cumulative Time in hours:minutes:seconds:
+
+                  Total Memory =           13,508,144  bytes
+
+                      CPU Time =    0:00:00.17
+                  Elapsed Time =    0:00:00.17                    [end TDA_001]
+
+     Date Ended:  Saturday Dec 26 09:48:43 2026  +07
+
+
+
+
+-------------------------------------------------------------------------------
+*                      Message Summary                                        *
+-------------------------------------------------------------------------------
+ Count  Number             First Instance of Message Text
+------- ------             ------------------------------
+
+  INFO Messages...
+      1 INFO (TFM-705): Testmode: COMPRESSION   Fault List:   
+      1 INFO (TFM-901): Fault Status Statistics for faults included in this fault list: 
+
+ For a detailed explanation of a message and a suggested user response execute 'msgHelp <message id>'.  For example: msgHelp TDA-009
+
+-------------------------------------------------------------------------------

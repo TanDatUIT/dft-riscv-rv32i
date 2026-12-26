@@ -1,0 +1,14 @@
+# Lab DFT-04: Step 1 - Synthesize RTL to gate-level primitives in Yosys
+read_verilog rtl/alu_pipe.v
+hierarchy -check -top alu_pipe
+proc
+flatten
+opt
+techmap
+opt
+# Map combinational logic to basic gates; keep standard async-reset DFF primitives
+abc -g AND,OR,XOR,NAND,NOR
+opt_clean
+stat
+write_json outputs/alu_synth.json
+write_verilog -noattr -noexpr outputs/alu_synth.v

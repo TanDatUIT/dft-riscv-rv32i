@@ -1,0 +1,17 @@
+# Build / simulation scratch directories
+**/work/
+**/work_*/
+**/__pycache__/
+*.pyc
+*.log~
+transcript
+vsim.wlf
+modelsim.ini
+
+# Large media & heavy EDA databases (keep compact reports/logs/figures/DEF)
+Videos_DFT/
+lab05_rv32i_cadence_dft/outputs/atpg/
+lab05_rv32i_cadence_dft/outputs/dft/*.enc
+lab05_rv32i_cadence_dft/outputs/dft/*.enc.dat/
+lab05_rv32i_cadence_dft/outputs/dft/*.v
+lab05_rv32i_cadence_dft/outputs/baseline/

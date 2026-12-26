@@ -1,0 +1,25 @@
+# Lab DFT-04: Step 3 - Export True Gate-Level Primitive Netlist (-noexpr) & Run Formal LEC (SE=0)
+read_json outputs/alu_scan.json
+write_verilog -noattr -noexpr outputs/alu_scan.v
+
+design -reset
+read_verilog rtl/alu_pipe.v
+prep -top alu_pipe
+flatten
+async2sync
+design -stash gold
+
+read_json outputs/alu_scan.json
+read_verilog scripts/alu_pipe_rev_wrap.v
+prep -top alu_pipe_rev_wrap
+flatten
+async2sync
+design -stash gate
+
+design -copy-from gold -as gold alu_pipe
+design -copy-from gate -as gate alu_pipe_rev_wrap
+equiv_make gold gate equiv
+prep -top equiv
+equiv_simple
+equiv_induct
+equiv_status -assert

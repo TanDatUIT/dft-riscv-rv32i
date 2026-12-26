@@ -1,0 +1,99 @@
+Starting Command: report_faults 
+
+INFO (TDA-005): Command Line Invocation: 
+            report_faults -faultstatus all -testmode FULLSCAN -statussummary only -faulttype dynamic -workdir /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_fullscan -logfile ../reports/modus/fault_cov_transition_fullscan.rpt  [end TDA_005]
+
+INFO (TDA-014): Cadence(R) Modus(TM) DFT Software Solution, Version 23.12-s005_1, built Aug 15 2024 (linux26_64) [end TDA_014]
+
+INFO (TDA-015): Log File: ../reports/modus/fault_cov_transition_fullscan.rpt [end TDA_015]
+
+INFO (TDA-007): Job Information:
+            Date Started: Saturday Dec 26 09:28:18 2026  +07
+            Host machine is asiclab, x86_64 running Linux 3.10.0-1160.119.1.el7.x86_64.
+            This job is process number 75574.
+[end TDA_007]
+
+INFO (TDA-009): Options/Values information.
+            (options marked with '*' have program generated values,
+             options marked with '+' were specified to default.)
+
+            -WORKDIR /home/s23520574/Lab_DFT_RV32I/outputs/atpg/modus_fullscan
+            -TESTMODE FULLSCAN
+
+            -LOGFILE ../reports/modus/fault_cov_transition_fullscan.rpt
+            -faultstatus all
+            -faulttype dynamic
+            -statussummary only
+[end TDA_009]
+
+TFMlist 
+
+Logic Model(GM)   12/26/26
+                  02:27:09
+File Id     faultModel        faultStatus
+Created (GM)  12/26/26           12/26/26
+              02:27:18           02:27:18
+Modified(GM)  12/26/26           12/26/26
+              02:27:18           02:28:09
+Code Level        2023.0             2023.0            
+Max Fault Id        122836
+
+Fault Model Type:   Cell Boundary
+
+
+Global Ignored Static Fault Count                 4
+Global Ignored Dynamic Fault Count                8
+
+
+INFO (TFM-705): Testmode: FULLSCAN   Fault List:   
+
+
+     Fault Status  Type    Sim Func / Cell Name           Fault pin name
+
+
+[end TFM_705]
+
+
+INFO (TFM-901): Fault Status Statistics for faults included in this fault list: 
+ Total                 :        61418
+ Ignored               :            8
+ Inactive              :         6148
+ Tested                :        53249
+ Possibly Tested       :            0
+ Redundant             :           43
+ Untested (unprocessed):            0
+ ATPG Untestable       :         1920
+   Ud                  :          680
+   Ucn                 :           66
+   Unio                :            2
+   Unil                :          568
+   Unlo                :          604
+ ATPG Aborted          :           50
+[end TFM_901]
+
+
+INFO (TDA-001): Maximum Memory used during the run and Cumulative Time in hours:minutes:seconds:
+
+                  Total Memory =           13,425,216  bytes
+
+                      CPU Time =    0:00:00.16
+                  Elapsed Time =    0:00:00.17                    [end TDA_001]
+
+     Date Ended:  Saturday Dec 26 09:28:19 2026  +07
+
+
+
+
+-------------------------------------------------------------------------------
+*                      Message Summary                                        *
+-------------------------------------------------------------------------------
+ Count  Number             First Instance of Message Text
+------- ------             ------------------------------
+
+  INFO Messages...
+      1 INFO (TFM-705): Testmode: FULLSCAN   Fault List:   
+      1 INFO (TFM-901): Fault Status Statistics for faults included in this fault list: 
+
+ For a detailed explanation of a message and a suggested user response execute 'msgHelp <message id>'.  For example: msgHelp TDA-009
+
+-------------------------------------------------------------------------------
